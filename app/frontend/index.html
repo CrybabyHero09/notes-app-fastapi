@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Digital Curator | Sign In</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="js/api.js"></script>   <!-- MUST FIRST -->
+<script src="js/auth.js"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "tertiary-fixed-dim": "#eec4ef",
+              "background": "#f8f9fa",
+              "error": "#a8364b",
+              "surface-container-highest": "#dee3e6",
+              "inverse-primary": "#8582ff",
+              "surface-variant": "#dee3e6",
+              "error-container": "#f97386",
+              "on-surface": "#2d3335",
+              "surface": "#f8f9fa",
+              "on-tertiary-container": "#654568",
+              "secondary-container": "#e3e0f9",
+              "on-secondary-fixed-variant": "#5b596e",
+              "surface-tint": "#4e45e4",
+              "on-primary": "#fbf7ff",
+              "on-primary-container": "#000000",
+              "error-dim": "#6b0221",
+              "secondary-fixed-dim": "#d5d2eb",
+              "on-surface-variant": "#5a6062",
+              "primary-fixed-dim": "#5a52f0",
+              "inverse-surface": "#0c0f10",
+              "secondary-fixed": "#e3e0f9",
+              "inverse-on-surface": "#9b9d9e",
+              "surface-container-low": "#f1f4f5",
+              "primary-fixed": "#6760fd",
+              "primary-dim": "#4135d8",
+              "tertiary-fixed": "#fdd2fd",
+              "on-tertiary-fixed": "#513254",
+              "secondary": "#5e5d72",
+              "on-secondary-fixed": "#3e3d51",
+              "surface-container": "#ebeef0",
+              "on-primary-fixed-variant": "#edeaff",
+              "primary": "#4e45e4",
+              "on-error-container": "#6e0523",
+              "on-secondary": "#fbf7ff",
+              "surface-container-high": "#e5e9eb",
+              "tertiary-container": "#fdd2fd",
+              "on-secondary-container": "#515064",
+              "outline-variant": "#adb3b5",
+              "outline": "#767c7e",
+              "tertiary": "#755478",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-fixed-variant": "#704e72",
+              "on-primary-fixed": "#ffffff",
+              "surface-dim": "#d5dbdd",
+              "on-tertiary": "#fff7fa",
+              "primary-container": "#6760fd",
+              "on-error": "#fff7f7",
+              "on-background": "#2d3335",
+              "surface-bright": "#f8f9fa",
+              "secondary-dim": "#525166",
+              "tertiary-dim": "#68486b"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .signature-gradient {
+            background: linear-gradient(135deg, #4e45e4 0%, #6760fd 100%);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+        }
+        .ambient-shadow {
+            box-shadow: 0 8px 24px rgba(45, 51, 53, 0.06);
+        }
+        /* Hidden classes for state toggling */
+        .mode-register .login-only { display: none; }
+        .mode-login .register-only { display: none; }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface selection:bg-primary-container selection:text-on-primary-container">
+<!-- Auth Shell Suppression: No TopNavBar or SideNav for Login -->
+<main class="min-h-screen flex items-center justify-center p-6 relative overflow-hidden">
+<!-- Decorative Background Element -->
+<div class="absolute -top-24 -left-24 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+<div class="absolute -bottom-24 -right-24 w-96 h-96 bg-tertiary/5 rounded-full blur-3xl"></div>
+<div class="mode-login w-full max-w-[440px] z-10" id="auth-container">
+<!-- Brand Anchor -->
+<div class="text-center mb-10">
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-xl signature-gradient mb-4 text-on-primary">
+<span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+</div>
+<h1 class="text-3xl font-bold tracking-tighter text-on-surface mb-2">Digital Curator</h1>
+<p class="text-on-surface-variant font-medium tracking-tight">Gallery for your thoughts.</p>
+</div>
+<!-- Login/Register Card -->
+<div class="bg-surface-container-lowest rounded-xl p-8 lg:p-10 ambient-shadow border border-outline-variant/15">
+<!-- Toggle Tab Switcher -->
+<div class="flex p-1 bg-surface-container-low rounded-full mb-8 relative">
+<button class="flex-1 py-2 text-sm font-semibold rounded-full transition-all duration-300 z-10 text-primary" id="btn-login" onclick="toggleAuthMode('login')">
+                        Login
+                    </button>
+<button class="flex-1 py-2 text-sm font-semibold rounded-full transition-all duration-300 z-10 text-on-surface-variant" id="btn-register" onclick="toggleAuthMode('register')">
+                        Register
+                    </button>
+<!-- Sliding Background Pill -->
+<div class="absolute top-1 left-1 bottom-1 w-[calc(50%-4px)] bg-surface-container-lowest rounded-full shadow-sm transition-transform duration-300 translate-x-0" id="toggle-indicator"></div>
+</div>
+<form class="space-y-6" id="auth-form" onsubmit="return handleAuthSubmit(event)">
+<!-- Identity Section -->
+<div class="space-y-4">
+<div class="register-only animate-in fade-in duration-300">
+<label class="block text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-1.5 ml-1">Full Name</label>
+<input class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all placeholder:text-outline text-on-surface" name="fullname" placeholder="John Doe" type="text"/>
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-1.5 ml-1">Email Address</label>
+<input class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all placeholder:text-outline text-on-surface" name="email" placeholder="curator@example.com" required="" type="email"/>
+<p class="hidden text-error text-xs mt-1.5 ml-1" id="email-error">Please enter a valid email address.</p>
+</div>
+<div>
+<div class="flex justify-between items-end mb-1.5 ml-1">
+<label class="block text-xs font-bold uppercase tracking-widest text-on-surface-variant">Password</label>
+<a class="login-only text-[10px] font-bold uppercase tracking-widest text-primary hover:underline" href="#">Forgot?</a>
+</div>
+<input class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all placeholder:text-outline text-on-surface" name="password" placeholder="••••••••" required="" type="password"/>
+<p class="hidden text-error text-xs mt-1.5 ml-1" id="password-error">Password must be at least 8 characters.</p>
+</div>
+</div>
+<!-- Primary Action -->
+<button class="w-full py-4 rounded-full signature-gradient text-on-primary font-bold tracking-tight ambient-shadow active:scale-[0.98] transition-all hover:opacity-90" type="submit">
+<span id="submit-text">Login</span>
+</button>
+<!-- Divider -->
+<div class="relative py-4">
+<div class="absolute inset-0 flex items-center"><div class="w-full border-t border-outline-variant/20"></div></div>
+<div class="relative flex justify-center text-xs uppercase tracking-widest"><span class="bg-surface-container-lowest px-4 text-outline font-bold">Or continue with</span></div>
+</div>
+<!-- Social Options -->
+<div class="grid grid-cols-2 gap-4">
+<button class="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-surface-container-low text-on-surface font-semibold text-sm hover:bg-surface-container-high transition-colors" type="button">
+<img alt="Google" class="w-4 h-4 grayscale opacity-70" data-alt="Minimalist google search engine logo icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsf49ho77YOBpP1Zp-Gk_uIl9FJdUEPV2fh0e2LaBIW_BXs6OrKfLWkhcC8IsT_8Bfe0-8ViAUwPJClgsMxP7nTJzO8H022SFGP0FKBs5w6XlSlWJk6YcW_7L7j1ulZmaOBhHJEXKA5isC01-KFQkW_kj66vGBYOIiCI9Dkk5LiGRZyvc252RieZayRK2BHlV33z9c2r29KK56DKJ0oxsc-iMpKnFYdhgonBweAyz1XGxjMGPAdxoyOHp2hgeClmUMyWcNXQqZQGs"/>
+                            Google
+                        </button>
+<button class="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-surface-container-low text-on-surface font-semibold text-sm hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-base" data-icon="apple">ios</span>
+                            Apple
+                        </button>
+</div>
+</form>
+<p class="mt-8 text-center text-sm text-on-surface-variant">
+                    By continuing, you agree to our 
+                    <a class="text-on-surface font-semibold hover:underline" href="#">Terms</a> and 
+                    <a class="text-on-surface font-semibold hover:underline" href="#">Privacy Policy</a>.
+                </p>
+</div>
+<!-- Footer Meta -->
+<div class="mt-10 flex justify-center gap-6 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+<span>© 2024 Digital Curator</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant mt-1"></span>
+<span>Version 2.0.4</span>
+</div>
+</div>
+</main>
+<!-- <script>
+        /**
+         * toggleAuthMode: Controls the visual state and UI switching
+         */
+        function toggleAuthMode(mode) {
+            const container = document.getElementById('auth-container');
+            const indicator = document.getElementById('toggle-indicator');
+            const submitText = document.getElementById('submit-text');
+            const btnLogin = document.getElementById('btn-login');
+            const btnRegister = document.getElementById('btn-register');
+
+            if (mode === 'register') {
+                container.classList.remove('mode-login');
+                container.classList.add('mode-register');
+                indicator.style.transform = 'translateX(100%)';
+                submitText.innerText = 'Create Account';
+                btnRegister.classList.replace('text-on-surface-variant', 'text-primary');
+                btnLogin.classList.replace('text-primary', 'text-on-surface-variant');
+            } else {
+                container.classList.remove('mode-register');
+                container.classList.add('mode-login');
+                indicator.style.transform = 'translateX(0)';
+                submitText.innerText = 'Login';
+                btnLogin.classList.replace('text-on-surface-variant', 'text-primary');
+                btnRegister.classList.replace('text-primary', 'text-on-surface-variant');
+            }
+        }
+
+        /**
+         * auth.js Mock Skeleton
+         */
+        const AuthService = {
+            async login(email, password) {
+                console.log(`Authenticating ${email}...`);
+                // Simulate network delay
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        if (email.includes('error')) reject(new Error('Invalid credentials'));
+                        else resolve({ token: 'jwt_token_123', user: { email } });
+                    }, 800);
+                });
+            },
+            async register(data) {
+                console.log(`Registering user ${data.email}...`);
+                return new Promise(resolve => setTimeout(resolve, 1000));
+            }
+        };
+
+        /**
+         * api.js Mock Skeleton
+         */
+        const ApiClient = {
+            async request(endpoint, options) {
+                // Logic for fetch with auth headers
+                console.log(`API Call to ${endpoint}`);
+            }
+        };
+
+        /**
+         * UI Handler
+         */
+        async function handleAuthSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const mode = document.getElementById('auth-container').classList.contains('mode-login') ? 'login' : 'register';
+            
+            // Basic UI Validation Reset
+            document.getElementById('email-error').classList.add('hidden');
+            document.getElementById('password-error').classList.add('hidden');
+
+            const email = formData.get('email');
+            const password = formData.get('password');
+
+            if (password.length < 8) {
+                document.getElementById('password-error').classList.remove('hidden');
+                return false;
+            }
+
+            try {
+                if (mode === 'login') {
+                    await AuthService.login(email, password);
+                    alert('Login successful! Welcome to Digital Curator.');
+                } else {
+                    await AuthService.register({ email, password, name: formData.get('fullname') });
+                    alert('Account created! Please login.');
+                    toggleAuthMode('login');
+                }
+            } catch (err) {
+                document.getElementById('email-error').innerText = err.message;
+                document.getElementById('email-error').classList.remove('hidden');
+            }
+        }
+    </script> -->
+    <script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+
+<script>
+function toggleAuthMode(mode) {
+    const container = document.getElementById('auth-container');
+    const indicator = document.getElementById('toggle-indicator');
+    const submitText = document.getElementById('submit-text');
+    const btnLogin = document.getElementById('btn-login');
+    const btnRegister = document.getElementById('btn-register');
+
+    if (mode === 'register') {
+        container.classList.remove('mode-login');
+        container.classList.add('mode-register');
+        indicator.style.transform = 'translateX(100%)';
+        submitText.innerText = 'Create Account';
+        btnRegister.classList.replace('text-on-surface-variant', 'text-primary');
+        btnLogin.classList.replace('text-primary', 'text-on-surface-variant');
+    } else {
+        container.classList.remove('mode-register');
+        container.classList.add('mode-login');
+        indicator.style.transform = 'translateX(0)';
+        submitText.innerText = 'Login';
+        btnLogin.classList.replace('text-on-surface-variant', 'text-primary');
+        btnRegister.classList.replace('text-primary', 'text-on-surface-variant');
+    }
+}
+
+async function handleAuthSubmit(event) {
+    event.preventDefault();
+
+    const formData = new FormData(event.target);
+    const mode = document.getElementById('auth-container').classList.contains('mode-login') ? 'login' : 'register';
+
+    const email = formData.get('email');
+    const password = formData.get('password');
+
+    // Reset errors
+    document.getElementById('email-error').classList.add('hidden');
+    document.getElementById('password-error').classList.add('hidden');
+
+    if (password.length < 6) {
+        document.getElementById('password-error').innerText = "Password must be at least 6 characters";
+        document.getElementById('password-error').classList.remove('hidden');
+        return;
+    }
+
+    try {
+        if (mode === 'login') {
+            await AuthService.login(email, password);
+
+            alert("Login successful!");
+
+            // 🔥 redirect to dashboard
+            window.location.href = "dashboard.html";
+
+        } else {
+            await AuthService.register(email, password);
+
+            alert("Account created! Please login.");
+            toggleAuthMode('login');
+        }
+
+    } catch (err) {
+        document.getElementById('email-error').innerText = err.message;
+        document.getElementById('email-error').classList.remove('hidden');
+    }
+}
+</script>
+</body></html>

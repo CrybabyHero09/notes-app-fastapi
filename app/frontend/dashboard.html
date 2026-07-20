@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Digital Curator | Notes Dashboard</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="js/api.js"></script>   <!-- MUST FIRST -->
+<script src="js/notes.js"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "tertiary-fixed-dim": "#eec4ef",
+              "background": "#f8f9fa",
+              "error": "#a8364b",
+              "surface-container-highest": "#dee3e6",
+              "inverse-primary": "#8582ff",
+              "surface-variant": "#dee3e6",
+              "error-container": "#f97386",
+              "on-surface": "#2d3335",
+              "surface": "#f8f9fa",
+              "on-tertiary-container": "#654568",
+              "secondary-container": "#e3e0f9",
+              "on-secondary-fixed-variant": "#5b596e",
+              "surface-tint": "#4e45e4",
+              "on-primary": "#fbf7ff",
+              "on-primary-container": "#000000",
+              "error-dim": "#6b0221",
+              "secondary-fixed-dim": "#d5d2eb",
+              "on-surface-variant": "#5a6062",
+              "primary-fixed-dim": "#5a52f0",
+              "inverse-surface": "#0c0f10",
+              "secondary-fixed": "#e3e0f9",
+              "inverse-on-surface": "#9b9d9e",
+              "surface-container-low": "#f1f4f5",
+              "primary-fixed": "#6760fd",
+              "primary-dim": "#4135d8",
+              "tertiary-fixed": "#fdd2fd",
+              "on-tertiary-fixed": "#513254",
+              "secondary": "#5e5d72",
+              "on-secondary-fixed": "#3e3d51",
+              "surface-container": "#ebeef0",
+              "on-primary-fixed-variant": "#edeaff",
+              "primary": "#4e45e4",
+              "on-error-container": "#6e0523",
+              "on-secondary": "#fbf7ff",
+              "surface-container-high": "#e5e9eb",
+              "tertiary-container": "#fdd2fd",
+              "on-secondary-container": "#515064",
+              "outline-variant": "#adb3b5",
+              "outline": "#767c7e",
+              "tertiary": "#755478",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-fixed-variant": "#704e72",
+              "on-primary-fixed": "#ffffff",
+              "surface-dim": "#d5dbdd",
+              "on-tertiary": "#fff7fa",
+              "primary-container": "#6760fd",
+              "on-error": "#fff7f7",
+              "on-background": "#2d3335",
+              "surface-bright": "#f8f9fa",
+              "secondary-dim": "#525166",
+              "tertiary-dim": "#68486b"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "1.5rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+        }
+        .signature-gradient {
+            background: linear-gradient(135deg, #4e45e4 0%, #6760fd 100%);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #2d3335;
+        }
+        .note-card-shadow {
+            box-shadow: 0 8px 24px rgba(45, 51, 53, 0.06);
+        }
+    </style>
+</head>
+<body class="bg-surface selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar (Shared Component) -->
+<nav class="fixed top-0 w-full z-50 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-xl no-line-rule bg-slate-100 dark:bg-slate-900">
+<div class="flex justify-between items-center h-16 px-6 max-w-7xl mx-auto">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-indigo-600 dark:text-indigo-400">Digital Curator</span>
+<!-- Search Bar (Integrated) -->
+<div class="hidden md:flex items-center bg-surface-container-low px-4 py-2 rounded-lg gap-2 w-64 focus-within:bg-surface-container-lowest transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">search</span>
+<input id="search-input" class="bg-transparent border-none focus:ring-0 text-sm w-full p-0" placeholder="Search notes..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button id="logout-btn" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 transition-all">
+    <span class="material-symbols-outlined">logout</span>
+    <span class="text-sm font-medium">Logout</span>
+</button>
+</div>
+</div>
+</nav>
+<!-- SideNavBar (Shared Component) -->
+<aside class="h-screen w-64 hidden lg:flex flex-col border-r-0 fixed left-0 top-0 pt-20 pb-8 px-4 bg-slate-100 dark:bg-slate-900 tonal-stacking">
+<div class="px-4 mb-8">
+<h2 class="text-sm font-medium uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Library</h2>
+<p class="text-xs text-on-surface-variant mt-1">Your curated ideas</p>
+</div>
+<nav class="space-y-1 flex-1">
+<div class="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 rounded-lg shadow-sm cursor-pointer ease-in-out">
+<span class="material-symbols-outlined" data-icon="description">description</span>
+<span class="text-sm font-medium">All Notes</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-indigo-500 hover:translate-x-1 transition-transform duration-200 cursor-pointer ease-in-out">
+<span class="material-symbols-outlined" data-icon="star">star</span>
+<span class="text-sm font-medium">Favorites</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-indigo-500 hover:translate-x-1 transition-transform duration-200 cursor-pointer ease-in-out">
+<span class="material-symbols-outlined" data-icon="archive">archive</span>
+<span class="text-sm font-medium">Archived</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-indigo-500 hover:translate-x-1 transition-transform duration-200 cursor-pointer ease-in-out">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+<span class="text-sm font-medium">Trash</span>
+</div>
+</nav>
+<button class="mt-auto signature-gradient text-on-primary w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform">
+<span class="material-symbols-outlined">add</span>
+            New Note
+        </button>
+</aside>
+<!-- Main Content -->
+<main class="lg:ml-64 pt-24 px-6 md:px-12 pb-20 max-w-7xl mx-auto">
+<!-- Header & Filter Section -->
+<header class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<h1 class="text-4xl font-extrabold tracking-tight text-on-surface mb-2">My Thoughts</h1>
+<p class="text-on-surface-variant font-medium">12 Collections — Updated 2 mins ago</p>
+</div>
+<div class="flex flex-wrap gap-3">
+<div class="flex items-center gap-2 bg-surface-container-low px-4 py-2 rounded-full text-sm font-semibold text-on-surface-variant">
+<span class="material-symbols-outlined text-xs">sell</span>
+<input class="bg-transparent border-none focus:ring-0 p-0 text-sm" placeholder="Filter by tag..." type="text"/>
+</div>
+<button class="bg-surface-container-high px-4 py-2 rounded-full text-sm font-bold text-primary hover:bg-surface-container-highest transition-colors">
+                    Filter View
+                </button>
+</div>
+</header>
+<!-- Note Entry (Asymmetric/Editorial Layout) -->
+<!-- Notes Grid (Bento Style Layout) -->
+<section class="mb-12 bg-surface-container-lowest rounded-xl p-8 note-card-shadow">
+<form id="create-note-form" class="space-y-6">
+<input name="title" class="w-full text-2xl font-bold tracking-tight border-none focus:ring-0 p-0 placeholder:text-surface-container-highest text-on-surface bg-transparent" placeholder="Title of your masterpiece..." type="text"/>
+
+<textarea name="content" class="w-full h-32 border-none focus:ring-0 p-0 text-lg leading-relaxed resize-none text-on-surface-variant placeholder:text-surface-container-highest bg-transparent" placeholder="Start composing your thoughts here..."></textarea>
+
+<div class="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-surface-container-low">
+<div class="flex gap-4 items-center">
+<label class="cursor-pointer flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors text-sm font-bold">
+<span class="material-symbols-outlined">attach_file</span>
+<span>Attach Assets</span>
+<input class="hidden" type="file"/>
+</label>
+</div>
+
+<button class="signature-gradient text-white px-8 py-3 rounded-full font-bold shadow-md hover:shadow-xl transition-all active:scale-95" type="submit">
+Save Note
+</button>
+</div>
+</form>
+</section><div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8" id="notes-container"></div>
+<!-- Empty State -->
+<div class="col-span-full py-20 flex flex-col items-center justify-center text-center opacity-60">
+<span class="material-symbols-outlined text-6xl mb-4 text-on-surface-variant">note_stack</span>
+<p class="text-xl font-medium text-on-surface">No notes found.</p>
+<p class="text-on-surface-variant">Create your first note above!</p>
+</div></div>
+</main>
+<!-- FAB (Suppressed based on logic for Dashboard, but shown as User specifically requested Dashboard UI with 'Create Note' form visibility) -->
+<!-- This would usually be suppressed on Detail pages but is active on Dashboard -->
+<button class="fixed bottom-8 right-8 signature-gradient w-14 h-14 rounded-full flex items-center justify-center text-white shadow-2xl active:scale-90 transition-transform lg:hidden">
+<span class="material-symbols-outlined">add</span>
+</button>
+<!-- Logic Skeleton -->
+<!-- <script>
+        /**
+         * api.js - Skeleton
+         * Handles all network requests to the backend API.
+         */
+        const API = {
+            baseUrl: '/api/v1',
+            async fetchNotes(filters = {}) {
+                console.log('Fetching notes with filters:', filters);
+                // return fetch(`${this.baseUrl}/notes?...`);
+            },
+            async createNote(noteData) {
+                console.log('Creating note:', noteData);
+            },
+            async updateNote(id, noteData) {
+                console.log('Updating note:', id, noteData);
+            },
+            async deleteNote(id) {
+                console.log('Deleting note:', id);
+            },
+            async uploadFile(noteId, file) {
+                console.log('Uploading file for note:', noteId);
+            }
+        };
+
+        /**
+         * notes.js - Skeleton
+         * Handles UI interactions and CRUD orchestrations.
+         */
+        const NotesApp = {
+            init() {
+                this.bindEvents();
+                this.renderNotes();
+            },
+            bindEvents() {
+                // Event delegation for note actions
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('[data-action="delete"]')) {
+                        this.handleDelete(e.target.closest('[data-note-id]').dataset.noteId);
+                    }
+                });
+            },
+            renderNotes() {
+                // Logic to update the Grid DOM
+            },
+            async handleCreate(formData) {
+                // await API.createNote(formData);
+                this.renderNotes();
+            },
+            async handleDelete(id) {
+                // await API.deleteNote(id);
+                this.renderNotes();
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => NotesApp.init());
+    </script> -->
+    <!-- <script>
+const API_BASE = "http://127.0.0.1:8000";
+
+const API = {
+    async request(endpoint, method = "GET", body = null, isForm = false) {
+        const token = localStorage.getItem("token");
+
+        const headers = {};
+        if (!isForm) headers["Content-Type"] = "application/json";
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+
+        const res = await fetch(API_BASE + endpoint, {
+            method,
+            headers,
+            body: body ? (isForm ? body : JSON.stringify(body)) : null
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            throw new Error(data.detail || data.error || "Error");
+        }
+
+        return data;
+    },
+
+    fetchNotes(filters = {}) {
+        const query = new URLSearchParams(filters).toString();
+        return this.request(`/notes?${query}`);
+    },
+
+    createNote(data) {
+        return this.request("/notes/", "POST", data);
+    },
+
+    deleteNote(id) {
+        return this.request(`/notes/${id}`, "DELETE");
+    },
+
+    uploadFile(noteId, file) {
+        const formData = new FormData();
+        formData.append("file", file);
+        return this.request(`/notes/${noteId}/upload`, "POST", formData, true);
+    }
+};
+
+const NotesApp = {
+    notes: [],
+
+    init() {
+        if (!localStorage.getItem("token")) {
+            window.location.href = "index.html";
+            return;
+        }
+
+        this.bindEvents();
+        this.loadNotes();
+    },
+
+    bindEvents() {
+        // Create note
+        const form = document.getElementById("create-note-form");
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+            const data = {
+                title: formData.get("title"),
+                content: formData.get("content")
+            };
+
+            this.handleCreate(data);
+            form.reset();
+        });
+
+        // Delete + Upload
+        document.addEventListener("click", (e) => {
+            const card = e.target.closest("[data-note-id]");
+            if (!card) return;
+
+            const id = card.dataset.noteId;
+
+            if (e.target.closest('[data-action="delete"]')) {
+                this.handleDelete(id);
+            }
+
+            if (e.target.closest('[data-action="upload"]')) {
+                const fileInput = card.querySelector("input[type='file']");
+                const file = fileInput.files[0];
+
+                if (!file) {
+                    alert("Select file first");
+                    return;
+                }
+
+                this.handleUpload(id, file);
+            }
+        });
+    },
+
+    async loadNotes() {
+        try {
+            this.notes = await API.fetchNotes();
+            this.renderNotes();
+        } catch (err) {
+            alert(err.message);
+        }
+    },
+
+    renderNotes() {
+        const container = document.getElementById("notes-container");
+        container.innerHTML = "";
+
+        this.notes.forEach(note => {
+            const div = document.createElement("div");
+            div.dataset.noteId = note.id;
+            div.className = "note-card";
+
+            div.innerHTML = `
+                <h3>${note.title}</h3>
+                <p>${note.content || ""}</p>
+
+                <div>
+                    ${(note.tags || []).map(tag => `<span>#${tag.name}</span>`).join(" ")}
+                </div>
+
+                ${
+                    note.file_path
+                    ? `<a href="http://127.0.0.1:8000/${note.file_path}" target="_blank">View File</a>`
+                    : ""
+                }
+
+                <input type="file" />
+                <button data-action="upload">Upload File</button>
+                <button data-action="delete">Delete</button>
+            `;
+
+            container.appendChild(div);
+        });
+    },
+
+    async handleCreate(data) {
+        try {
+            await API.createNote(data);
+            this.loadNotes();
+        } catch (err) {
+            alert(err.message);
+        }
+    },
+
+    async handleDelete(id) {
+        try {
+            await API.deleteNote(id);
+            this.loadNotes();
+        } catch (err) {
+            alert(err.message);
+        }
+    },
+
+    async handleUpload(id, file) {
+        try {
+            await API.uploadFile(id, file);
+            this.loadNotes();
+        } catch (err) {
+            alert(err.message);
+        }
+    }
+};
+
+document.addEventListener("DOMContentLoaded", () => NotesApp.init());
+</script> -->
+</body></html>
